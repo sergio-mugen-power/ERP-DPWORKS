@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: crm_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: crm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    container_name: crm_backend
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://admin:admin@db:5432/crm
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app
+
+  # Frontend opcional, añadible después
+  # frontend:
+  #   build: ./frontend
+  #   container_name: crm_frontend
+  #   restart: always
+  #   ports:
+  #     - "3000:3000"
+
+volumes:
+  pgdata:
